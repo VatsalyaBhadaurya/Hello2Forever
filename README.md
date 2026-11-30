@@ -52,8 +52,20 @@ paper/            the source paper (PDF, Overleaf source, simulation)
 
 - [x] **M1** — foundation: Next.js + Firebase auth, design tokens, app shell, hero
 - [x] **M2** — protected paper reader (canvas render, per-user watermark, login gate)
-- [ ] **M3** — model storytelling & interactive figures
+- [x] **M3** — interactive model story (stage chain, funnel, cliff, survival, ceiling, heatmap)
 - [ ] **M4** — "Test your forever" tool
+
+### Model data (M3)
+
+The `/model` page renders exact figures from the paper's own simulator. Data is
+regenerated with:
+
+```bash
+python scripts/gen_model_data.py   # runs paper/overleaf_src/vats_sim.py (seed 2026)
+```
+
+This writes `src/data/model-data.json`, which every chart imports — so the site
+and the paper always report the same numbers.
 
 ### Protected reader (M2)
 

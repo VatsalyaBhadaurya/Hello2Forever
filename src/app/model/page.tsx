@@ -1,15 +1,227 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
+import Link from "next/link";
+import { model, pct, BAND_KEYS } from "@/lib/model-data";
+import { Reveal, Figure } from "@/components/model/reveal";
+import { StageChain } from "@/components/model/stage-chain";
+import { FunnelChart } from "@/components/model/funnel-chart";
+import { CliffChart } from "@/components/model/cliff-chart";
+import { ConditionalChart } from "@/components/model/conditional-chart";
+import { SurvivalChart } from "@/components/model/survival-chart";
+import { CeilingChart } from "@/components/model/ceiling-chart";
+import { HeatmapChart } from "@/components/model/heatmap-chart";
 
-export const metadata: Metadata = { title: "The Model" };
+export const metadata: Metadata = {
+  title: "The Model",
+  description:
+    "An interactive walk through the VATS stage chain: the funnel, the four-week cliff, attunement, and the chemistry ceiling.",
+};
+
+const ltr = model.surv_ltr_by_band as Record<string, number>;
+const gap = ltr[BAND_KEYS.high] / ltr[BAND_KEYS.low];
 
 export default function ModelPage() {
   return (
-    <ComingSoon
-      tag="The VATS model"
-      title="How a hello becomes forever"
-      description="An interactive walk through the five-stage survival chain — Contact, Rapport, Dating, Committed, Long-term — and the four signals that drive it: Velocity, Attunement, Time and Symmetry."
-      milestone="arriving in milestone M3 (model storytelling)"
-    />
+    <div className="mx-auto w-full max-w-5xl px-5 py-14">
+      {/* header */}
+      <header className="mx-auto max-w-3xl">
+        <span className="inline-flex items-center gap-2 rounded-full border border-paper-line bg-paper-soft px-3 py-1 text-xs uppercase tracking-[0.18em] text-ink-soft">
+          The VATS model
+        </span>
+        <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+          How a hello becomes forever
+        </h1>
+        <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+          A relationship is modelled as a chain of five stages observed week by
+          week. Each week a couple advances, dissolves, or stays put. Of{" "}
+          {pct(model.p_ltr)} of sustained conversations reach a two-year
+          relationship — and most of the uncertainty is resolved, usually
+          negatively, in the first month. Explore the pieces below.
+        </p>
+      </header>
+
+      {/* stage chain */}
+      <section className="mt-14">
+        <Reveal>
+          <Figure
+            n={1}
+            title="The stage chain"
+            caption={
+              <>
+                Each week a dyad in a stage advances with probability{" "}
+                <em>a</em>, dissolves with <em>d</em>, or stays. Both Long-term
+                and Dissolved are absorbing. Click a stage to see how the
+                forecast climbs with each one survived.
+              </>
+            }
+          >
+            <StageChain />
+          </Figure>
+        </Reveal>
+      </section>
+
+      {/* funnel */}
+      <section className="mt-12">
+        <Reveal>
+          <div className="mx-auto mb-5 max-w-3xl">
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              The first gate is the narrow one
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              {((1 - model.funnel_n[1] / model.funnel_n[0]) * 100).toFixed(0)}%
+              of contacts never reach Rapport. After that, each stage keeps most
+              of the dyads that reach it, and {pct(model.cond_on_stage[3], 0)} of
+              committed dyads last two years.
+            </p>
+          </div>
+          <Figure
+            n={2}
+            title="Dyads reaching each stage"
+            caption={`Simulated cohort of ${model.funnel_n[0].toLocaleString()} sustained conversations over a 260-week horizon.`}
+          >
+            <FunnelChart />
+          </Figure>
+        </Reveal>
+      </section>
+
+      {/* cliff + conditional */}
+      <section className="mt-12">
+        <Reveal>
+          <div className="mx-auto mb-5 max-w-3xl">
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              The four-week cliff
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              Most endings come early: {pct(model.share_dissolved_by_week4, 0)}{" "}
+              of all dyads end within four weeks, with a median ending in week{" "}
+              {model.median_dissolve_week.toFixed(0)}. A dyad that survives the
+              first month has passed the steepest part of the risk curve — and
+              each stage survived raises the forecast.
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Figure
+              n={3}
+              title="Dissolutions by week"
+              caption="Weeks 1–20. Weeks 1–4 highlighted."
+            >
+              <CliffChart />
+            </Figure>
+            <Figure
+              n={4}
+              title="Forecast after surviving a stage"
+              caption="P(forever) among dyads that reached each stage; multipliers give the jump from the previous stage."
+            >
+              <ConditionalChart />
+            </Figure>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* survival by attunement */}
+      <section className="mt-12">
+        <Reveal>
+          <div className="mx-auto mb-5 max-w-3xl">
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              Attunement separates everything
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              Split the cohort by how often partners turn toward each other&apos;s
+              bids for connection. The bands match the 33% and 86% turn-toward
+              rates that distinguished divorcing from lasting newlyweds. The gap
+              opens within weeks and ends as a{" "}
+              <strong className="text-vblue">{gap.toFixed(0)}×</strong>{" "}
+              difference in long-term outcomes.
+            </p>
+          </div>
+          <Figure
+            n={5}
+            title="Still together, by attunement band"
+            caption="Share of dyads still active or long-term, by week since first contact."
+          >
+            <SurvivalChart />
+          </Figure>
+        </Reveal>
+      </section>
+
+      {/* chemistry ceiling */}
+      <section className="mt-12">
+        <Reveal>
+          <div className="mx-auto mb-5 max-w-3xl">
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              The chemistry ceiling
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              A model on observable behaviour predicts forever with an AUC of{" "}
+              {model.auc_obs.toFixed(2)}. Hand it the hidden chemistry term and
+              it reaches {model.auc_orc.toFixed(2)}. That gap — larger than any
+              single observable signal except attunement — is the part of
+              attraction that behaviour alone cannot forecast.
+            </p>
+          </div>
+          <Figure
+            n={6}
+            title="Signal importance & the chemistry ceiling"
+            caption="Drop in test AUC when each signal is shuffled, and the hatched gap between behaviour and the chemistry-aware oracle."
+          >
+            <CeilingChart />
+          </Figure>
+        </Reveal>
+      </section>
+
+      {/* heatmap */}
+      <section className="mt-12">
+        <Reveal>
+          <div className="mx-auto mb-5 max-w-3xl">
+            <h2 className="font-serif text-2xl font-bold text-ink">
+              Two levers you can feel
+            </h2>
+            <p className="mt-2 text-ink-soft">
+              For an otherwise average dyad, raising attunement moves the
+              forecast far more than raising symmetry by the same amount. Hover
+              the grid to compare.
+            </p>
+          </div>
+          <Figure
+            n={7}
+            title="Forecast over attunement × symmetry"
+            caption="Other signals held at the population mean; 20,000 simulated dyads per cell."
+          >
+            <div className="mx-auto max-w-md">
+              <HeatmapChart />
+            </div>
+          </Figure>
+        </Reveal>
+      </section>
+
+      {/* closing */}
+      <section className="mt-16 rounded-2xl border border-paper-line bg-paper-soft/50 p-8 text-center">
+        <h2 className="font-serif text-2xl font-bold text-ink">
+          Read the full argument — or try it on a conversation
+        </h2>
+        <p className="mx-auto mt-2 max-w-xl text-ink-soft">
+          Every number here comes from the paper&apos;s own simulator. The
+          reader shows the full derivation; the tool lets you feel the levers.
+        </p>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link
+            href="/paper"
+            className="inline-flex items-center justify-center rounded-full bg-vblue px-6 py-3 text-sm font-medium text-white shadow-card transition-transform hover:-translate-y-0.5"
+          >
+            Read the paper
+          </Link>
+          <Link
+            href="/test"
+            className="inline-flex items-center justify-center rounded-full border border-paper-line bg-paper px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-vblue/40 hover:text-vblue"
+          >
+            Test your forever ♥
+          </Link>
+        </div>
+      </section>
+
+      <p className="mt-10 text-center text-xs text-ink-soft/80">
+        All figures are properties of a calibrated model (seed 2026), not
+        empirical claims about real couples.
+      </p>
+    </div>
   );
 }
