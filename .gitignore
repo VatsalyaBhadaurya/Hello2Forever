@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Python artifacts (implementation lives on the implementation branch)
+__pycache__/
+*.pyc
+/implementation/
