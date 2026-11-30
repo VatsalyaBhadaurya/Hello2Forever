@@ -53,7 +53,22 @@ paper/            the source paper (PDF, Overleaf source, simulation)
 - [x] **M1** — foundation: Next.js + Firebase auth, design tokens, app shell, hero
 - [x] **M2** — protected paper reader (canvas render, per-user watermark, login gate)
 - [x] **M3** — interactive model story (stage chain, funnel, cliff, survival, ceiling, heatmap)
-- [ ] **M4** — "Test your forever" tool
+- [x] **M4** — "Test your forever" tool (sliders + consent-gated chat analysis)
+
+### Test your forever (M4)
+
+Two modes, both reflection-first with an opt-in playful forecast:
+
+- **Sliders** — the VATS estimator (`src/lib/vats.ts`, a faithful port of
+  `vats_sim.py`) runs entirely in the browser. No account, no upload.
+- **Chat** — requires sign-in and explicit consent. The export is POSTed to
+  `POST /api/analyze`, parsed in memory (`src/lib/chat-parse.ts`) to estimate
+  the signals, and the raw text is **discarded immediately** — only numbers are
+  returned. Nothing is stored.
+
+The result leads with *which habits move the odds* and the chemistry-ceiling
+caveat; a toggle reveals a playful forecast with the four-stage breakdown. Every
+output is labelled as a calibrated-model reflection, never a verdict.
 
 ### Model data (M3)
 
