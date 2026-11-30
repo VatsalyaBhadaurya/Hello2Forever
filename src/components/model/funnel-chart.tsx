@@ -37,7 +37,7 @@ export function FunnelChart() {
               {((n[i] / maxN) * 100).toFixed(1)}%
             </text>
             <text x={PREV_X} y={y + 16} textAnchor="end" fontSize={11.5} fill={CHART.inkSoft}>
-              {i === 0 ? "—" : `${((n[i] / n[i - 1]) * 100).toFixed(1)}%`}
+              {i === 0 ? "–" : `${((n[i] / n[i - 1]) * 100).toFixed(1)}%`}
             </text>
           </g>
         );

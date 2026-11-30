@@ -1,108 +1,74 @@
-# Hello2Forever
+# From Hello to Forever
 
-Web companion for **_From Hello to Forever: A Stochastic Hazard Model of
-Conversation-to-Relationship Transition_** by Vatsalya Bhadaurya.
+**Live: [hello2forever.vatsalyaaa.me](https://hello2forever.vatsalyaaa.me)**
 
-A research-grade but friendly site that presents the paper and lets visitors
-explore the model. Built with Next.js + Firebase.
+A research companion website for the paper *From Hello to Forever: A Stochastic
+Hazard Model of Conversation-to-Relationship Transition* by Vatsalya Bhadaurya.
 
-## What's here
+Every long-term relationship began as a conversation, but very few conversations
+become long-term relationships. The paper models that gap, and this site makes
+the model readable, interactive, and a little bit playful.
 
-- **Landing** — hero + the paper's key findings (`/`)
-- **The Model** — interactive walk through the VATS stage chain _(M3)_
-- **Paper** — login-gated, watermarked protected reader _(M2)_
-- **Test your forever** — reflection-first interactive tool _(M4)_
+## What the project is
 
-## Tech stack
+The paper introduces **VATS**, a discrete-time competing-risks hazard model over
+five relationship stages (Contact, Rapport, Dating, Committed, Long-term) driven
+by four observable interaction signals, **V**elocity of self-disclosure,
+**A**ttunement to bids for connection, **T**ime invested, and **S**ymmetry of
+initiation, plus a latent dyadic chemistry term. In a simulation of 100,000
+synthetic dyads, 7.1% of sustained conversations reach a two-year relationship,
+and attunement dominates: turning toward each other at least 70% of the time
+makes a couple 14x more likely to get there.
 
-- **Next.js 16** (App Router, TypeScript, `src/`)
-- **Tailwind CSS v4** (design tokens mirror the paper's palette)
-- **Firebase** Auth (Google sign-in) — Firestore/Functions added in later milestones
-- **Framer Motion** for motion
-- Fonts: **Tinos** (Times-metric serif, matches the paper) + **Inter**
+The website presents this three ways:
 
-## Getting started
+- **The Model.** An interactive walk through the stage chain, the funnel, the
+  four-week cliff, attunement-split survival curves, the chemistry ceiling, and
+  an attunement by symmetry heatmap. Every figure is generated from the paper's
+  own simulator, so the site and the paper always report the same numbers.
+- **The Paper.** A login-gated, personally watermarked reader that renders the
+  PDF to canvas and resists casual copying.
+- **Test your forever.** A reflection tool. Move sliders, or (with consent)
+  analyze a chat export, to see which habits move the odds. Reflection first,
+  with an opt-in playful forecast. Chat text is processed in memory and never
+  stored.
 
-```bash
-npm install
-cp .env.local.example .env.local   # then fill in your Firebase web config
-npm run dev                        # http://localhost:3000
+## The implementation
+
+The paper's model is implemented as a standalone, reproducible codebase on the
+[`implementation`](https://github.com/VatsalyaBhadaurya/Hello2Forever/tree/implementation)
+branch: the hazard model, the stage-product estimator, the Monte Carlo
+simulation, the predictability analysis, and the figure generation. The website
+links to it from the Model page and the header.
+
+## How it works
+
+- **Live data.** `scripts/gen_model_data.py` runs the paper's simulator and
+  writes `src/data/model-data.json`, which every chart reads.
+- **The estimator in the browser.** `src/lib/vats.ts` is a faithful port of the
+  simulator, so the slider tool runs entirely client-side.
+- **The gate.** `/api/paper` and `/api/analyze` verify Firebase ID tokens
+  directly against Google's public keys (via `jose`), so the server needs no
+  service-account secret.
+
+## Tech
+
+Next.js (App Router, TypeScript) · Tailwind CSS · Framer Motion · Firebase Auth
+· pdf.js · hand-built SVG figures · deployed on Vercel.
+
+## Repository layout
+
+```
+src/app         routes (landing, model, paper, test, api, social image)
+src/components   header, hero, model figures, paper reader, test tool
+src/lib          vats estimator, chat parsing, token verification, model data
+paper            the source paper (PDF, Overleaf source, simulator)
+scripts          regenerate model data from the simulator
 ```
 
-The app runs without Firebase config — sign-in simply shows "Login setup
-pending" until you add your keys to `.env.local`.
+## Credits
 
-### Enabling Google sign-in
-
-1. Create a project at the [Firebase console](https://console.firebase.google.com/).
-2. Add a **Web app**, copy the config into `.env.local`.
-3. In **Authentication → Sign-in method**, enable **Google**.
-
-## Project layout
-
-```
-src/
-  app/            routes (landing, model, paper, test)
-  components/     header, footer, hero, auth button, shared UI
-  lib/            firebase.ts, auth-context.tsx
-paper/            the source paper (PDF, Overleaf source, simulation)
-```
-
-## Status
-
-- [x] **M1** — foundation: Next.js + Firebase auth, design tokens, app shell, hero
-- [x] **M2** — protected paper reader (canvas render, per-user watermark, login gate)
-- [x] **M3** — interactive model story (stage chain, funnel, cliff, survival, ceiling, heatmap)
-- [x] **M4** — "Test your forever" tool (sliders + consent-gated chat analysis)
-
-### Test your forever (M4)
-
-Two modes, both reflection-first with an opt-in playful forecast:
-
-- **Sliders** — the VATS estimator (`src/lib/vats.ts`, a faithful port of
-  `vats_sim.py`) runs entirely in the browser. No account, no upload.
-- **Chat** — requires sign-in and explicit consent. The export is POSTed to
-  `POST /api/analyze`, parsed in memory (`src/lib/chat-parse.ts`) to estimate
-  the signals, and the raw text is **discarded immediately** — only numbers are
-  returned. Nothing is stored.
-
-The result leads with *which habits move the odds* and the chemistry-ceiling
-caveat; a toggle reveals a playful forecast with the four-stage breakdown. Every
-output is labelled as a calibrated-model reflection, never a verdict.
-
-### Model data (M3)
-
-The `/model` page renders exact figures from the paper's own simulator. Data is
-regenerated with:
-
-```bash
-python scripts/gen_model_data.py   # runs paper/overleaf_src/vats_sim.py (seed 2026)
-```
-
-This writes `src/data/model-data.json`, which every chart imports — so the site
-and the paper always report the same numbers.
-
-### Protected reader (M2)
-
-The paper is served only through `GET /api/paper`, which verifies a Firebase ID
-token (Firebase Admin) before streaming the PDF — the file lives in `paper/`,
-outside `public/`, so it is never statically served. The client renders each
-page to `<canvas>` (no selectable text), tiles a per-user **email watermark**
-onto every page, and blocks selection, copy, right-click, drag and print, and
-obscures the content when the window loses focus.
-
-For local preview before Firebase is configured, set both `ALLOW_UNAUTH_PAPER`
-and `NEXT_PUBLIC_ALLOW_UNAUTH_PAPER` to `true` in `.env.local`.
-
-**Honest limits:** no web viewer can stop a phone photo of the screen, and the
-PDF bytes still reach the browser to be rendered (extractable from the network
-tab by a determined, signed-in user). The watermark makes any such copy
-traceable. Rendering pages to images server-side (so raw PDF bytes never leave
-the server) is the planned hardening.
-
-## Ethics note
-
-The model must not be used to score a real person without consent. The "Test
-your forever" tool is a reflection aid built on a _calibrated_ model (not fitted
-to real couples), processes input with explicit consent, and never stores raw
-messages. See the paper's Ethics section.
+Paper, model, and site by **Vatsalya Bhadaurya**. All quantitative results are
+properties of a calibrated model, not empirical claims about real couples. The
+model must not be used to score a real person without consent; see the paper's
+ethics section.

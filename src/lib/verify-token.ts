@@ -6,7 +6,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
  *
  * firebase-admin pulls in a CommonJS dependency (jwks-rsa) that `require()`s the
  * ESM-only `jose`, which crashes on Vercel's Node runtime (ERR_REQUIRE_ESM).
- * We verify directly against Google's public keys instead — this needs only the
+ * We verify directly against Google's public keys instead; this needs only the
  * (public) project id, no service-account secret.
  */
 const projectId =

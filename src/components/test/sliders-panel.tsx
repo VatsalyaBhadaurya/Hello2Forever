@@ -60,7 +60,7 @@ export function SlidersPanel() {
           Set the dials
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
-          No upload, no account — this runs entirely in your browser.
+          No upload, no account. This runs entirely in your browser.
         </p>
 
         <div className="mt-5 space-y-5">

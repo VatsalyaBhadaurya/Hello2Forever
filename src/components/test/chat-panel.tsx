@@ -126,7 +126,7 @@ export function ChatPanel() {
         <strong>How your data is handled.</strong> Your export is sent over
         HTTPS, parsed in memory to estimate a few interaction signals, and{" "}
         <strong>immediately discarded</strong>. The raw messages are never
-        stored, logged, or sent anywhere else — only the resulting numbers come
+        stored, logged, or sent anywhere else; only the resulting numbers come
         back.
       </div>
 
@@ -145,7 +145,7 @@ export function ChatPanel() {
           {fileName ? (
             <span className="text-vblue">Loaded: {fileName}</span>
           ) : (
-            <>Upload a chat export (.txt) — WhatsApp → Export chat → Without media</>
+            <>Upload a chat export (.txt) from WhatsApp → Export chat → Without media</>
           )}
         </button>
         <p className="mt-2 text-center text-xs text-ink-soft/70">

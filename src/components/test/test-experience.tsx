@@ -15,7 +15,7 @@ export function TestExperience() {
         <ModeCard
           title="Play with the dials"
           tag="No account · private"
-          body="Move sliders for responsiveness, balance, openness and time. Everything is computed on your device — nothing is uploaded."
+          body="Move sliders for responsiveness, balance, openness and time. Everything is computed on your device; nothing is uploaded."
           cta="Use sliders"
           onClick={() => setMode("sliders")}
           primary
@@ -23,7 +23,7 @@ export function TestExperience() {
         <ModeCard
           title="Reflect on a real chat"
           tag="Sign-in · consent · never stored"
-          body="Upload a chat export. We estimate a few interaction signals in memory and discard the text immediately — only the numbers come back."
+          body="Upload a chat export. We estimate a few interaction signals in memory and discard the text immediately; only the numbers come back."
           cta="Analyse a chat"
           onClick={() => setMode("chat")}
         />

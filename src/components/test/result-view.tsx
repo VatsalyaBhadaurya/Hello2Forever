@@ -35,7 +35,7 @@ export function ResultView({
         <div className="mb-5 rounded-xl border border-vblue/20 bg-vblue-wash px-4 py-3 text-xs text-vblue">
           Read {data.meta.messages.toLocaleString()} messages between{" "}
           {data.meta.senders.join(" & ")} over ~{data.meta.spanDays} days.{" "}
-          <strong>Nothing was stored</strong> — only these numbers were computed.
+          <strong>Nothing was stored</strong>, only these numbers were computed.
         </div>
       )}
 
@@ -71,7 +71,7 @@ export function ResultView({
       {/* chemistry ceiling */}
       <div className="mt-5 rounded-xl border border-dashed border-vblue/30 bg-vblue-wash/50 px-4 py-3 text-sm text-vblue">
         Behaviour explains about <strong>84%</strong> of what&apos;s
-        forecastable here. The rest — chemistry — is something no model, and no
+        forecastable here. The rest, chemistry, is something no model, and no
         chat, can see.
       </div>
 
@@ -124,7 +124,7 @@ export function ResultView({
                 ))}
               </div>
               <p className="mt-3 text-center text-xs text-ink-soft">
-                Your odds at each stage — multiplied, they come to{" "}
+                Your odds at each stage; multiplied, they come to{" "}
                 {pct(data.product)}.
               </p>
             </motion.div>
@@ -134,7 +134,7 @@ export function ResultView({
 
       {/* disclaimer */}
       <p className="mt-6 border-t border-paper-line pt-4 text-[11px] leading-relaxed text-ink-soft/80">
-        This is a reflection toy built on a <em>calibrated</em> model — its
+        This is a reflection toy built on a <em>calibrated</em> model whose
         coefficients are choices from relationship science, not fitted to real
         couples. It cannot tell you whether a relationship will last, and a
         short, good relationship is not a failure.{" "}

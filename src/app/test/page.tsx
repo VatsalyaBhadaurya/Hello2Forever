@@ -4,7 +4,7 @@ import { TestExperience } from "@/components/test/test-experience";
 export const metadata: Metadata = {
   title: "Test your forever",
   description:
-    "A reflection, not a verdict. Explore how responsiveness, balance and time shape the odds — by hand or from a chat.",
+    "A reflection, not a verdict. Explore how responsiveness, balance and time shape the odds, by hand or from a chat.",
 };
 
 export default function TestPage() {
@@ -18,8 +18,8 @@ export default function TestPage() {
           A reflection, not a verdict
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-          See how small, repeatable habits — turning toward each other, evening
-          out who reaches first, investing time — move the model&apos;s odds.
+          See how small, repeatable habits (turning toward each other, evening
+          out who reaches first, investing time) move the model&apos;s odds.
           It&apos;s a toy built on the paper&apos;s calibrated model, and it is
           meant for your own reflection, never to score another person.
         </p>

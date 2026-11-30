@@ -52,7 +52,7 @@ export function StageChain() {
             fontSize={13}
             fill={CHART.red}
           >
-            D · dissolved (ghosted, faded or ended) — absorbing
+            D · dissolved (ghosted, faded or ended), absorbing
           </text>
 
           {STAGE.map((s, i) => {
@@ -174,17 +174,17 @@ export function StageChain() {
         />
         <Stat
           label="Weekly chance it ends here"
-          value={sel < 4 ? pct(weeklyEnd) : "—"}
+          value={sel < 4 ? pct(weeklyEnd) : "–"}
           hint={sel < 4 ? "average dissolve hazard" : "absorbing: success"}
         />
         <Stat
           label="Jump from previous stage"
-          value={mult ? `×${mult.toFixed(1)}` : "—"}
+          value={mult ? `×${mult.toFixed(1)}` : "–"}
           hint={sel === 0 ? "the starting line" : "forecast multiplier"}
         />
       </div>
       <p className="mt-3 text-xs text-ink-soft">
-        Click a stage. Each week a dyad advances, dissolves, or stays — surviving
+        Click a stage. Each week a dyad advances, dissolves, or stays. Surviving
         a stage is what moves the forecast.
       </p>
     </div>

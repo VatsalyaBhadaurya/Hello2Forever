@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { model, pct, BAND_KEYS } from "@/lib/model-data";
+import { GITHUB_IMPLEMENTATION } from "@/lib/links";
 import { Reveal, Figure } from "@/components/model/reveal";
 import { StageChain } from "@/components/model/stage-chain";
 import { FunnelChart } from "@/components/model/funnel-chart";
@@ -34,7 +35,7 @@ export default function ModelPage() {
           A relationship is modelled as a chain of five stages observed week by
           week. Each week a couple advances, dissolves, or stays put. Of{" "}
           {pct(model.p_ltr)} of sustained conversations reach a two-year
-          relationship — and most of the uncertainty is resolved, usually
+          relationship, and most of the uncertainty is resolved, usually
           negatively, in the first month. Explore the pieces below.
         </p>
       </header>
@@ -94,7 +95,7 @@ export default function ModelPage() {
               Most endings come early: {pct(model.share_dissolved_by_week4, 0)}{" "}
               of all dyads end within four weeks, with a median ending in week{" "}
               {model.median_dissolve_week.toFixed(0)}. A dyad that survives the
-              first month has passed the steepest part of the risk curve — and
+              first month has passed the steepest part of the risk curve, and
               each stage survived raises the forecast.
             </p>
           </div>
@@ -153,8 +154,8 @@ export default function ModelPage() {
             <p className="mt-2 text-ink-soft">
               A model on observable behaviour predicts forever with an AUC of{" "}
               {model.auc_obs.toFixed(2)}. Hand it the hidden chemistry term and
-              it reaches {model.auc_orc.toFixed(2)}. That gap — larger than any
-              single observable signal except attunement — is the part of
+              it reaches {model.auc_orc.toFixed(2)}. That gap, larger than any
+              single observable signal except attunement, is the part of
               attraction that behaviour alone cannot forecast.
             </p>
           </div>
@@ -196,7 +197,7 @@ export default function ModelPage() {
       {/* closing */}
       <section className="mt-16 rounded-2xl border border-paper-line bg-paper-soft/50 p-8 text-center">
         <h2 className="font-serif text-2xl font-bold text-ink">
-          Read the full argument — or try it on a conversation
+          Read the full argument, or try it on a conversation
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-ink-soft">
           Every number here comes from the paper&apos;s own simulator. The
@@ -215,11 +216,22 @@ export default function ModelPage() {
           >
             Test your forever ♥
           </Link>
+          <a
+            href={GITHUB_IMPLEMENTATION}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-paper-line bg-paper px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-vblue/40 hover:text-vblue"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.46-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z" />
+            </svg>
+            View the implementation
+          </a>
         </div>
       </section>
 
       <p className="mt-10 text-center text-xs text-ink-soft/80">
-        Every figure here comes from the paper&apos;s model — a careful
+        Every figure here comes from the paper&apos;s model, a careful
         calibration, not a claim about real couples.
       </p>
     </div>

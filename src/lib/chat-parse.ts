@@ -90,7 +90,7 @@ export function estimateFromChat(text: string): ChatEstimate | { error: string }
   const counts = new Map<string, number>();
   for (const m of msgs) counts.set(m.sender, (counts.get(m.sender) ?? 0) + 1);
   const senders = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map((e) => e[0]);
-  if (senders.length < 2) return { error: "This looks like a one-sided export — two participants are needed." };
+  if (senders.length < 2) return { error: "This looks like a one-sided export; two participants are needed." };
 
   const conv = msgs.filter((m) => senders.includes(m.sender));
   const [p1] = senders;

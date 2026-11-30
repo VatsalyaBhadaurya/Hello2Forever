@@ -117,7 +117,7 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
     render();
   }, [render]);
 
-  // Obscure the content when the window loses focus / is hidden — deters
+  // Obscure the content when the window loses focus / is hidden, to deter
   // screenshot tools and screen sharing when the reader isn't actively viewed.
   useEffect(() => {
     const hide = () => setObscured(true);
@@ -165,7 +165,7 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
         <span className="inline-flex min-w-0 items-center gap-2">
           <LockGlyph />
           <span className="min-w-0">
-            Protected preview — watermarked to{" "}
+            Protected preview, watermarked to{" "}
             <strong className="font-semibold break-all">{viewerLabel}</strong>
           </span>
         </span>
@@ -204,7 +204,7 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
       {obscured && status === "ready" && (
         <div className="pointer-events-none absolute inset-0 top-14 flex items-start justify-center">
           <span className="mt-24 rounded-full bg-ink/80 px-4 py-2 text-sm text-white">
-            Paused — return focus to the page to keep reading
+            Paused. Return focus to the page to keep reading
           </span>
         </div>
       )}

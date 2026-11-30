@@ -53,7 +53,7 @@ export function Hero() {
           transition={{ duration: 0.6, ease, delay: 0.12 }}
           className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl"
         >
-          Every forever began as a conversation — but very few conversations
+          Every forever began as a conversation, but very few conversations
           become forever. This is the math of that gap: a five-stage survival
           model of how a hello turns into a two-year relationship, and what
           moves the odds.

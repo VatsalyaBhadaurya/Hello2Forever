@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s · From Hello to Forever",
   },
   description:
-    "A stochastic hazard model of conversation-to-relationship transition. 7.1% of conversations become forever — here is the math.",
+    "A stochastic hazard model of conversation-to-relationship transition. 7.1% of conversations become forever. Here is the math.",
   keywords: [
     "relationship formation",
     "survival analysis",

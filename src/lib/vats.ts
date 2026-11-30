@@ -83,7 +83,7 @@ function linDissolve(z: Z, u: number): number {
 export type StageProduct = {
   /** Per-stage probabilities: [S0→S1, S1→S2, S2→S3, S3 holds 104w]. */
   steps: [number, number, number, number];
-  /** Product of the steps — the gate-open upper bound on P(forever). */
+  /** Product of the steps: the gate-open upper bound on P(forever). */
   product: number;
 };
 
