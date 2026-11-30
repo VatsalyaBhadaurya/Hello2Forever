@@ -47,6 +47,7 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
   const [status, setStatus] = useState<Status>("loading");
   const [pageCount, setPageCount] = useState(0);
   const [obscured, setObscured] = useState(false);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
   const renderedRef = useRef(false);
 
   const render = useCallback(async () => {
@@ -91,15 +92,19 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
           "block w-full rounded-md bg-white shadow-card ring-1 ring-paper-line";
         canvas.setAttribute("draggable", "false");
 
-        const ctx = canvas.getContext("2d");
-        if (!ctx) continue;
-        await page.render({ canvas, canvasContext: ctx, viewport }).promise;
-        drawWatermark(canvas, dpr, viewerLabel);
-        host.appendChild(canvas);
+        try {
+          await page.render({ canvas, viewport }).promise;
+          drawWatermark(canvas, dpr, viewerLabel);
+          host.appendChild(canvas);
+        } catch (pageErr) {
+          console.error("[reader] page", i, pageErr);
+        }
       }
+      if (!host.childElementCount) throw new Error("No pages could be rendered.");
       setStatus("ready");
     } catch (err) {
       console.error("[reader]", err);
+      setErrMsg(err instanceof Error ? err.message || err.name : String(err));
       setStatus("error");
     }
   }, [getToken, viewerLabel]);
@@ -183,6 +188,9 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
           <div className="rounded-lg border border-vred/30 bg-vred/5 px-5 py-8 text-center text-sm text-vred">
             Could not load the paper. Please make sure you are signed in and try
             again.
+            {errMsg && (
+              <div className="mt-2 font-mono text-xs text-vred/70">{errMsg}</div>
+            )}
           </div>
         )}
       </div>
