@@ -1,0 +1,524 @@
+\documentclass{article}
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb,amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage[capitalise,nameinlink]{cleveref}
+\usepackage{graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{doi}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[font=small,labelfont={bf,color=vblue},labelsep=period,skip=6pt]{caption}
+\usepackage{subcaption}
+
+\usepackage[most]{tcolorbox}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\definecolor{vblue}{HTML}{1F4E9C}
+\definecolor{vred}{HTML}{B23A3A}
+\definecolor{vgrey}{HTML}{555555}
+
+\hypersetup{colorlinks=true,linkcolor=vblue,citecolor=vblue,urlcolor=vblue}
+
+\newtheorem{proposition}{Proposition}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\widowpenalty=150
+\clubpenalty=150
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\newtcolorbox{keybox}[1]{enhanced,breakable,colback=vblue!4,colframe=vblue,boxrule=0.6pt,
+  leftrule=2.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  fonttitle=\bfseries\small,coltitle=vblue,colbacktitle=vblue!4,attach title to upper,
+  title={#1\quad}}
+\setlist{itemsep=2pt,topsep=4pt}
+
+
+\title{From Hello to Forever: A Stochastic Hazard Model of\\Conversation-to-Relationship Transition}
+
+\date{November 28, 2026}
+
+\author{Vatsalya Bhadaurya}
+
+\renewcommand{\shorttitle}{From Hello to Forever}
+
+\hypersetup{
+pdftitle={From Hello to Forever: A Stochastic Hazard Model of Conversation-to-Relationship Transition},
+pdfauthor={Vatsalya Bhadaurya},
+pdfkeywords={relationship formation, survival analysis, competing risks, Markov chains, computational social science},
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We model the probability that a conversation between two people becomes a long-term relationship, defined as a committed partnership that survives at least 104 weeks. We introduce \textbf{VATS}, a discrete-time competing-risks hazard model over five stages (Contact, Rapport, Dating, Committed, Long-term) driven by four observable interaction signals, \textbf{V}elocity of self-disclosure, \textbf{A}ttunement to bids for connection, \textbf{T}ime invested and \textbf{S}ymmetry of initiation, plus a latent dyadic chemistry term that no questionnaire observes. We derive a closed-form stage-product estimator, $P(\mathrm{LTR})=\prod_k a_k/(a_k+d_k)$, for locally constant hazards and validate it against Monte Carlo simulation of 100{,}000 synthetic dyads calibrated to effect sizes reported in relationship science. In simulation, 7.1\% of sustained conversations reach a long-term relationship, and 60\% end within four weeks, with a median end in week 3. Attunement dominates: dyads that turn toward each other's bids at least 70\% of the time reach a long-term relationship at 16.4\%, against 1.2\% below 40\%, a $14\times$ gap. Observable signals reach an out-of-sample AUC of 0.84; adding the latent chemistry term lifts it to 0.94. That 0.11 gap is our estimate of the \emph{chemistry ceiling}: the part of attraction that remains unforecastable from behaviour alone. All results are properties of a calibrated model, not empirical findings, and we state plainly where the model's assumptions carry them.
+\end{abstract}
+
+\keywords{Relationship formation \and Survival analysis \and Competing risks \and Markov chains \and Computational social science \and Online dating}
+
+% =====================================================================
+\section{Introduction}
+
+Every long-term relationship began as a conversation, but very few conversations become long-term relationships. The ratio between the two is one of the oldest unanswered quantitative questions in social life: matchmakers in Vedic India, Victorian chaperones and modern ranking algorithms all made implicit bets on it, without a model that states the bet in numbers.
+
+The question has become urgent because the first conversation has moved. For heterosexual couples in the United States, meeting online overtook meeting through friends around 2013~\citep{rosenfeld2019}. An algorithm now arranges the first conversation that a friend once vouched for, and the friend's informal forecast (``they'll get along'') has been replaced by nothing at all.
+
+We ask a narrow question: \emph{given two people who have started talking, what is the probability that they will be in a committed relationship that lasts at least two years, and which observable features of their interaction move that probability?}
+
+\begin{keybox}{Key findings at a glance.}
+\small
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+  \item \textbf{7.1\%} of sustained conversations become relationships that last two years; \textbf{60\%} end within four weeks.
+  \item Dyads that turn toward each other's bids $\geq$70\% of the time are \textbf{14$\times$} as likely to get there as those below 40\%.
+  \item The forecast climbs from 7\% at first chat to \textbf{84\%} once a couple is committed.
+  \item Behaviour alone predicts with AUC \textbf{0.84}; the remaining gap to 0.94 is the \emph{chemistry ceiling}.
+\end{itemize}
+\end{keybox}
+
+\subsection{Why this is hard}
+
+Three findings from the literature constrain any answer.
+\begin{enumerate}
+  \item \textbf{Attraction to a specific person is largely unpredictable before meeting.} Random-forest models trained on more than 100 self-reported traits failed to predict dyad-specific desire after four-minute speed dates~\citep{joel2017}.
+  \item \textbf{Once a relationship exists, its quality is predictable, but its change is not.} Across 43 longitudinal datasets, relationship-specific variables explained up to 45\% of variance in quality at baseline, yet change over time was largely unpredictable~\citep{joel2020}.
+  \item \textbf{Closeness requires time.} Moving from acquaintance to casual friend takes roughly 50 hours together, to friend about 90, and to close friend over 200~\citep{hall2019}.
+\end{enumerate}
+Together these say that a useful model must (a)~be dynamic rather than static, (b)~treat time invested as a first-class variable, and (c)~carry an explicit term for what cannot be observed.
+
+\subsection{Contributions}
+\begin{enumerate}
+  \item \textbf{The VATS model}, a discrete-time competing-risks hazard model over five relationship stages, driven by four observable interaction signals and a latent dyadic chemistry term (\cref{sec:model}).
+  \item \textbf{A closed-form stage-product estimator} for the probability of reaching a long-term relationship when hazards are locally constant, which makes the model's output auditable stage by stage (\cref{prop:product}).
+  \item \textbf{A simulation study of 100{,}000 synthetic dyads} calibrated to published effect sizes, showing how far observable signals can push prediction and where the ceiling set by latent chemistry lies (\cref{sec:results,sec:sensitivity}).
+  \item \textbf{An ethics analysis} of what such a model should and should not be used for (\cref{sec:ethics}).
+\end{enumerate}
+
+% =====================================================================
+\section{Related Work}
+
+Six lines of work supply the model's structure and its effect sizes (\cref{tab:related}).
+
+\begin{table}[!tbp]
+\caption{Prior results used to structure and calibrate VATS.}
+\label{tab:related}
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}YY@{}}
+\toprule
+Line of work & Key result used here & How VATS uses it \\
+\midrule
+Bids for connection~\citep{gottman_bids} & Newlyweds still married at six years turned toward each other's bids 86\% of the time; those later divorced, 33\% & Attunement $A\in[0,1]$ is a turn-toward rate; 0.33 and 0.86 anchor the low and high bands \\
+Initial attraction~\citep{joel2017} & Traits predicted who desires and who is desired, but not dyad-specific desire & Latent chemistry $u\sim\mathcal{N}(0,0.9^2)$ that no observable explains \\
+Relationship quality~\citep{joel2020} & 43 datasets, 29 labs: relationship-specific perceptions explain up to 45\% of quality variance & Interaction signals, not individual traits, are the inputs \\
+Time to closeness~\citep{hall2019} & About 50\,h to casual friend, 90\,h to friend, 200\,h+ to close friend & Soft hour thresholds $\theta=50$ and $90$\,h gate advancement \\
+How couples meet~\citep{rosenfeld2019} & Online became the most common way US heterosexual couples meet, about 39\% by 2017 & 39\% of synthetic dyads start online \\
+Online courtship~\citep{bruch2018} & Daters pursue partners about 25\% more desirable than themselves; replies are scarce & Condition on a \emph{sustained} first conversation, not a first message \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Theoretical frame.} Social penetration theory~\citep{altman1973} describes relationships deepening through widening and deepening self-disclosure; the intimacy process model~\citep{reis1988} adds that disclosure only builds closeness when the partner responds. VATS encodes both: Velocity tracks the deepening, Attunement the response.
+
+\paragraph{Methodological frame.} Discrete-time survival analysis~\citep{singer2003} suits weekly interaction data, handles censoring naturally, and extends to competing risks (advance versus dissolve) through a multinomial logit per period. To our knowledge, no prior work joins a multi-stage competing-risks model of relationship formation with an explicit, bounded latent-chemistry term.
+
+% =====================================================================
+\section{Problem Formulation}
+\label{sec:problem}
+
+We treat a relationship as an absorbing Markov chain observed weekly, so the question ``will this become something?'' becomes ``will the chain hit $S_4$ before $D$?'' (\cref{fig:chain}).
+
+\begin{figure}[!tbp]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=vgrey,rounded corners=3pt,minimum width=2.25cm,minimum height=1.25cm,align=center,font=\small,line width=0.6pt},
+  win/.style={st,draw=vblue,fill=vblue!8,line width=1.1pt},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.6pt,draw=vgrey},
+  darr/.style={-{Stealth[length=2.2mm]},line width=0.6pt,draw=vred},
+  lab/.style={font=\footnotesize,text=vgrey}]
+\node[st] (s0) {\textbf{$S_0$ Contact}\\[-1pt]{\footnotesize two-way chat}\\[-2pt]{\footnotesize has started}};
+\node[st,right=0.7cm of s0] (s1) {\textbf{$S_1$ Rapport}\\[-1pt]{\footnotesize regular talk,}\\[-2pt]{\footnotesize bids answered}};
+\node[st,right=0.7cm of s1] (s2) {\textbf{$S_2$ Dating}\\[-1pt]{\footnotesize romance}\\[-2pt]{\footnotesize acknowledged}};
+\node[st,right=0.7cm of s2] (s3) {\textbf{$S_3$ Committed}\\[-1pt]{\footnotesize exclusive,}\\[-2pt]{\footnotesize mutually named}};
+\node[win,right=0.7cm of s3] (s4) {\textbf{$S_4$ Long-term}\\[-1pt]{\footnotesize $S_3$ held for}\\[-2pt]{\footnotesize 104+ weeks}};
+\draw[arr] (s0) -- node[above,lab]{$a_0$} (s1);
+\draw[arr] (s1) -- node[above,lab]{$a_1$} (s2);
+\draw[arr] (s2) -- node[above,lab]{$a_2$} (s3);
+\draw[arr] (s3) -- node[above,lab,font=\scriptsize]{2\,yr} (s4);
+\node[draw=vred,fill=vred!6,rounded corners=3pt,line width=0.6pt,minimum height=0.75cm,font=\small,
+      fit={($(s0.south west)+(0,-1.25)$) ($(s3.south east)+(0,-1.75)$)},inner sep=0pt] (D) {};
+\node[font=\small] at (D.center) {$D$: dissolved (ghosted, faded or ended), absorbing};
+\foreach \s/\k in {s0/0,s1/1,s2/2,s3/3}{
+  \draw[darr] (\s.south) -- node[right,lab]{$d_\k$} (\s.south |- D.north);
+}
+\node[below=0.15cm of s4,lab] {absorbing: success};
+\end{tikzpicture}
+\caption{The VATS stage chain. Each week a dyad in stage $k$ advances with probability $a_k$, dissolves with probability $d_k$, or stays with probability $1-a_k-d_k$. Both $S_4$ and $D$ are absorbing.}
+\label{fig:chain}
+\end{figure}
+
+\subsection{Definitions}
+\begin{itemize}
+  \item \textbf{Dyad} $i$: two people, observed in discrete weeks $t=0,1,\dots,T$.
+  \item \textbf{Stage process} $X_i(t)\in\{S_0,S_1,S_2,S_3,S_4,D\}$, with $X_i(0)=S_0$.
+  \item \textbf{$S_0$, a sustained first conversation}: both people have sent several messages and replied to each other. An unanswered opener is not $S_0$; in online markets most overtures never get this far~\citep{bruch2018}.
+  \item \textbf{Long-term relationship (LTR)}: the dyad enters $S_3$ and stays there for 104 consecutive weeks. $S_4$ is that event.
+  \item \textbf{Feature vector} $\mathbf{x}_i(t)$: the observable interaction signals of \cref{sec:model}.
+\end{itemize}
+
+\subsection{Target quantity}
+
+The quantity of interest is the probability of absorption in $S_4$,
+\begin{equation}
+  p_i \;=\; \Pr\big[\,X_i \text{ hits } S_4 \text{ before } D \;\big|\; X_i(0)=S_0,\ \mathbf{x}_i\,\big].
+  \label{eq:target}
+\end{equation}
+We also report the conditional probability $p_i^{(k)}$ of reaching $S_4$ given that stage $k$ has been reached. Its growth with $k$ is the model's account of why early uncertainty is so large.
+
+% =====================================================================
+\section{The VATS Model}
+\label{sec:model}
+
+VATS turns each week of a dyad's interaction into two probabilities, one of moving up a stage and one of ending, and lets the stage chain compound them into $p_i$ (\cref{fig:arch}).
+
+\begin{figure}[!tbp]
+\centering
+\begin{tikzpicture}[
+  inp/.style={draw=vgrey,rounded corners=3pt,minimum width=4.1cm,minimum height=0.85cm,align=left,font=\small,line width=0.6pt,text width=3.8cm},
+  hz/.style={draw=vgrey,rounded corners=3pt,minimum width=3.6cm,minimum height=1.2cm,align=center,font=\small,line width=0.6pt},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.6pt,draw=vgrey}]
+\node[inp] (v) {\textbf{V}\, Disclosure velocity\\[-2pt]{\footnotesize\color{vgrey} how fast topics deepen}};
+\node[inp,below=0.22cm of v] (a) {\textbf{A}\, Attunement\\[-2pt]{\footnotesize\color{vgrey} share of bids turned toward}};
+\node[inp,below=0.22cm of a] (t) {\textbf{T}\, Time invested\\[-2pt]{\footnotesize\color{vgrey} cumulative hours together}};
+\node[inp,below=0.22cm of t] (s) {\textbf{S}\, Symmetry\\[-2pt]{\footnotesize\color{vgrey} balance of who initiates}};
+\node[inp,below=0.22cm of s,dashed] (u) {$\boldsymbol{u}$\, Latent chemistry\\[-2pt]{\footnotesize\color{vgrey} never observed directly}};
+\coordinate (bus) at ($(v.east)+(0.55,0)$);
+\node[hz,right=1.7cm of a.east,yshift=0.35cm] (adv) {\textbf{Advance hazard} $a_k(t)$\\[-1pt]{\footnotesize $\alpha_k+\boldsymbol\beta^{a\top}\mathbf z+u$}\\{\footnotesize + hour gate on $T$}};
+\node[hz,right=1.7cm of s.east,yshift=-0.2cm] (dis) {\textbf{Dissolve hazard} $d_k(t)$\\[-1pt]{\footnotesize $\delta_k+\boldsymbol\beta^{d\top}\mathbf z-0.6\,u$}};
+\foreach \n in {v,a,t,s}{\draw[line width=0.6pt,draw=vgrey] (\n.east) -- (\n.east -| bus);}
+\draw[line width=0.6pt,draw=vgrey,dashed] (u.east) -- (u.east -| bus);
+\draw[line width=0.6pt,draw=vgrey] (bus) -- (bus |- u.east);
+\draw[arr] (bus |- adv.west) -- (adv.west);
+\draw[arr] (bus |- dis.west) -- (dis.west);
+\node[hz,right=1.3cm of $(adv.east)!0.5!(dis.east)$] (chain) {\textbf{Stage chain}\\[-1pt]{\footnotesize \cref{fig:chain}, weekly}};
+\node[hz,below=0.6cm of chain,draw=vblue,fill=vblue!8,line width=1.1pt] (out) {\textbf{Output} $p_i$\\[-1pt]{\footnotesize $\Pr(S_4 \text{ before } D)$}};
+\coordinate (m) at ($(adv.east)!0.5!(dis.east)+(0.55,0)$);
+\draw[line width=0.6pt,draw=vgrey] (adv.east) -| (m);
+\draw[line width=0.6pt,draw=vgrey] (dis.east) -| (m);
+\draw[arr] (m) -- (chain.west);
+\draw[arr] (chain) -- (out);
+\end{tikzpicture}
+\caption{VATS architecture: four observed signals and one latent term set two weekly hazards, which the stage chain compounds into $p_i$. Only time invested acts through a threshold gate.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Signals}
+
+\Cref{tab:signals} lists the signals and their coefficients. Coefficients are per standard deviation of each signal ($z$-scores). They are calibration choices that reproduce the ordering of effects in~\citep{gottman_bids,joel2020}, not estimates from data.
+
+\begin{table}[!tbp]
+\caption{VATS signals, operational measures and calibrated coefficients per standard deviation; $\beta^a$ acts on the advance hazard, $\beta^d$ on the dissolve hazard.}
+\label{tab:signals}
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{2.1cm}Yccc@{}}
+\toprule
+Symbol & Signal & Operational measure & Range & $\beta^a$ & $\beta^d$ \\
+\midrule
+$A$ & Attunement & Share of the partner's bids for attention, humour or support that get an engaged reply & $[0,1]$ & $+0.55$ & $-0.55$ \\
+$S$ & Symmetry & $1-2\,|\,\text{share of conversations started by person 1}-0.5\,|$ & $[0,1]$ & $+0.40$ & $-0.30$ \\
+$V$ & Disclosure velocity & Rate at which topics move from facts to feelings~\citep{altman1973} & $[0,1]$ & $+0.45$ & $-0.15$ \\
+$T$ & Time invested & Cumulative leisure hours together or on call, $C(t)$ & $[0,\infty)$\,h & via gate & --- \\
+$L$ & Reply latency & Median hours to reply (log-scaled covariate) & $>0$ & $-0.20$ & $+0.25$ \\
+$O$ & Met online & Indicator; 39\% of dyads~\citep{rosenfeld2019} & $\{0,1\}$ & $-0.10$ & $+0.15$ \\
+$u$ & Latent chemistry & Unobserved dyad-specific affinity~\citep{joel2017} & $\mathbb{R}$ & $+1.00$ & $-0.60$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Weekly competing-risks hazards}
+
+For a dyad in stage $k$ at week $t$, with standardised signals $\mathbf z$, the week's outcome is multinomial:
+\begin{equation}
+  \Pr(\text{advance}) = \frac{e^{\eta^a_k}}{1+e^{\eta^a_k}+e^{\eta^d_k}}, \qquad
+  \Pr(\text{dissolve}) = \frac{e^{\eta^d_k}}{1+e^{\eta^a_k}+e^{\eta^d_k}},
+  \label{eq:mnl}
+\end{equation}
+with linear predictors
+\begin{align}
+  \eta^a_k(t) &= \alpha_k + \boldsymbol\beta^{a\top}\mathbf z + \gamma_k\,\sigma\!\left(\frac{C(t)-\theta_k}{\tau_k}\right) + u, \label{eq:eta_a}\\
+  \eta^d_k(t) &= \delta_k + \boldsymbol\beta^{d\top}\mathbf z - 0.6\,u. \label{eq:eta_d}
+\end{align}
+Here $C(t)=\sum_{s\le t} h\,m_{k(s)}$ is cumulative time invested, $h$ is the dyad's base weekly hours and $m_k=(0.5,1,2.2,3.5)$ scales hours up as the relationship deepens. The sigmoid gate encodes the finding that closeness needs hours~\citep{hall2019}: thresholds $\theta=(5,50,90)$\,h with widths $\tau=(3,15,30)$\,h and lifts $\gamma=(0.8,2.2,2.0)$. Stage intercepts are $\alpha=(-4.0,-5.5,-5.7)$ for advancing from $S_0,S_1,S_2$ and $\delta=(-1.3,-2.7,-3.3,-5.2)$ for dissolving from $S_0$ to $S_3$. Early stages are fragile by construction; commitment is sticky.
+
+\subsection{The stage-product estimator}
+
+\begin{proposition}
+\label{prop:product}
+If the hazards $a_k$ and $d_k$ are constant within each stage, the probability of reaching $S_4$ is
+\begin{equation}
+  p \;=\; \prod_{k=0}^{2}\frac{a_k}{a_k+d_k}\;\times\;(1-d_3)^{104}.
+  \label{eq:product}
+\end{equation}
+\end{proposition}
+\begin{proof}[Proof sketch]
+In stage $k$ each week is an independent trial with outcomes advance, dissolve or stay. Conditioning on the first week that is not ``stay'', the chance that it is ``advance'' is $a_k/(a_k+d_k)$, independent of how long the wait was. The chain is Markov, so stage exits multiply. $S_4$ requires 104 consecutive weeks in $S_3$ without dissolution, giving $(1-d_3)^{104}$.
+\end{proof}
+
+The estimator is the model's explanation layer: any $p_i$ decomposes into four numbers a person can read and argue with. When the hour gate is still closed the true hazards are lower than the gated values, so \cref{eq:product} evaluated at full gate is an \emph{upper bound} on $p_i$; \cref{sec:example} measures the gap.
+
+% =====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+We simulate 100{,}000 synthetic dyads for 260 weeks each, then fit predictors to the simulated outcomes as an analyst with real data would. \Cref{tab:cohort} gives the cohort distributions. Simulation uses a fixed seed (2026), weekly steps, and censors at week 260. A dyad counts as LTR the week it completes 104 weeks in $S_3$.
+
+\begin{table}[!tbp]
+\caption{Synthetic cohort.}
+\label{tab:cohort}
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}llcY@{}}
+\toprule
+Quantity & Distribution & Mean & Rationale \\
+\midrule
+Attunement $A$ & $\mathrm{Beta}(3,2.5)$ & 0.55 & Spans the 0.33--0.86 range observed in~\citep{gottman_bids} \\
+Symmetry $S$ & $\mathrm{Beta}(4,3)$ & 0.57 & Most dyads are mildly lopsided \\
+Disclosure velocity $V$ & $\mathrm{Beta}(2,3)$ & 0.40 & Right-skewed: fast deepening is rare \\
+Base weekly hours $h$ & $\mathrm{Gamma}(2,1.5)$ & 3.0\,h & Long tail of very involved dyads \\
+Reply latency $L$ & $\mathrm{LogNormal}(\ln 2,1)$ & median 2\,h & Heavy-tailed, as messaging delays are \\
+Met online $O$ & $\mathrm{Bernoulli}(0.39)$ & 39\% & Share of couples meeting online in 2017~\citep{rosenfeld2019} \\
+Latent chemistry $u$ & $\mathcal N(0,0.9^2)$ & 0 & Sized so observables cannot explain most dyad variance~\citep{joel2017} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Experiments.}
+\begin{enumerate}
+  \item \textbf{Cohort run.} All 100{,}000 dyads with full trajectories: funnel, survival curves and time to dissolution.
+  \item \textbf{Controlled grids.} 20{,}000 dyads per cell, all signals fixed at the population mean ($h=3$\,h, $L=2$\,h, met offline) except those varied; $u$ still drawn at random.
+  \item \textbf{Predictability test.} A 70/30 train/test split. Logistic regression on observables ($A$, $S$, $V$, $\log L$, $O$, $\log h$) versus an oracle that also sees $u$. Metrics: ROC AUC, Brier score, decile calibration and permutation importance.
+  \item \textbf{Worked example.} One fully specified dyad, evaluated by \cref{prop:product} and by 40{,}000 Monte Carlo replicates.
+\end{enumerate}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+Of 100{,}000 sustained conversations, 7{,}123 (7.1\%) became long-term relationships; 60\% had ended within four weeks.
+
+\subsection{The funnel}
+
+The first transition is the narrow gate (\cref{fig:funnel}): 81\% of contacts never reach Rapport. After it, each stage keeps most of the dyads that reach it, and 84\% of committed dyads last two years.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figs/funnel.pdf}
+\caption{Dyads reaching each stage in the simulated cohort ($N=100{,}000$, 260-week horizon). Right columns give the share of the starting cohort and of the previous stage.}
+\label{fig:funnel}
+\end{figure}
+
+\subsection{The four-week cliff and stage-wise updating}
+
+Most endings come early (\cref{fig:cliff}). The weekly dissolution hazard falls by stage: 15.1\% in Contact, 3.1\% in Rapport, 1.4\% in Dating and 0.18\% in Committed. A dyad that survives the first month has passed the steepest part of the risk curve, and each stage survived raises the forecast (\cref{fig:conditional}): from 7.1\% at $S_0$ to 36.8\% at Rapport, 67.2\% at Dating and 84.1\% once committed. Reaching Rapport alone multiplies the forecast fivefold.
+
+\begin{figure}[!tbp]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/cliff.pdf}
+  \phantomcaption\label{fig:cliff}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/conditional.pdf}
+  \phantomcaption\label{fig:conditional}
+\end{subfigure}
+\caption{(a) Dissolutions per week, weeks 1--20 of 92{,}874 total; weeks 1--4 highlighted. (b) $P(\mathrm{LTR})$ among dyads that reached each stage; multipliers between bars give the ratio to the previous stage.}
+\label{fig:cliffcond}
+\end{figure}
+
+\subsection{Attunement separates trajectories}
+
+\Cref{fig:survival} splits the cohort by attunement. The low and high bands match the 33\% and 86\% turn-toward rates that distinguished divorcing from lasting newlyweds~\citep{gottman_bids}. In the model the gap opens within weeks, long before commitment, and ends as a $14\times$ difference in long-term outcomes.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figs/survival.pdf}
+\caption{Share of dyads still together (active or long-term) by week and attunement band. Bands hold 24.7\% (low), 51.2\% (mid) and 24.1\% (high) of dyads.}
+\label{fig:survival}
+\end{figure}
+
+\subsection{How predictable is it?}
+
+A logistic model on observables reaches a test AUC of 0.836 and a Brier score of 0.057. Giving the model the latent chemistry term $u$ lifts AUC to 0.943. Attunement alone carries more predictive weight than the other five observables combined (\cref{fig:importance}). The hatched bar is what remains unpredictable without $u$: smaller than attunement's contribution but larger than any other single signal's.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\linewidth]{figs/importance.pdf}
+\caption{Permutation importance on 30{,}000 held-out dyads (drop in AUC when a signal is shuffled), and the chemistry ceiling (oracle AUC minus observable AUC).}
+\label{fig:importance}
+\end{figure}
+
+\subsection{The attunement $\times$ symmetry surface}
+
+For a mean dyad, raising attunement from 0.50 to 0.80 lifts $p$ from 2.0\% to 13.0\%; raising symmetry by the same amount lifts it only to 7.8\% (\cref{fig:heatmap}).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.72\linewidth]{figs/heatmap.pdf}
+\caption{$P(\mathrm{LTR})$ in percent over attunement and symmetry, other signals at the population mean (20{,}000 dyads per cell). Outlined cells mark the comparison in the text.}
+\label{fig:heatmap}
+\end{figure}
+
+% =====================================================================
+\section{Sensitivity, Worked Example and Calibration}
+\label{sec:sensitivity}
+
+\begin{figure}[!tbp]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/hours.pdf}
+  \phantomcaption\label{fig:hours}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/tornado.pdf}
+  \phantomcaption\label{fig:tornado}
+\end{subfigure}
+\caption{(a) $P(\mathrm{LTR})$ for a mean dyad by base weekly hours. (b) Range of $P(\mathrm{LTR})$ as one signal moves from its worse to its better setting ($\pm1$\,SD; latency 5.4\,h to 0.7\,h; hours 1.5\,h to 6\,h), others at the mean.}
+\label{fig:sens}
+\end{figure}
+
+
+\subsection{Sensitivity}
+
+For the mean dyad ($p=3.8\%$), attunement moves the forecast across the widest range, from 0.9\% to 12.5\% over $\pm1$\,SD; where the pair met moves it least (\cref{fig:tornado}). Time invested helps with sharply diminishing returns: twenty times the hours buys $3.7\times$ the chance (\cref{fig:hours}). Every swing is lopsided upward, because signals act on the log-odds of weekly hazards and those effects compound over many weeks.
+
+
+
+\begin{figure}[!tbp]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/example.pdf}
+  \phantomcaption\label{fig:example}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}
+  \includegraphics[width=\linewidth]{figs/calibration.pdf}
+  \phantomcaption\label{fig:calibration}
+\end{subfigure}
+\caption{(a) Stage-product decomposition for the worked example; the dashed line is the Monte Carlo estimate with hour gates. (b) Decile calibration of the observable-signal model on 30{,}000 held-out dyads (log--log axes; the lowest decile's single event makes its observed share noisy).}
+\label{fig:excal}
+\end{figure}
+
+\subsection{Worked example}
+\label{sec:example}
+
+Consider a fictional dyad, Aarav and Meera: attunement 0.80, symmetry 0.70, disclosure velocity 0.55, replies within an hour, 4 hours a week together, met offline, and average chemistry ($u=0$). \Cref{prop:product} gives step probabilities of 69.2\%, 89.2\%, 91.0\% and 84.5\%, multiplying to 47.4\%, the upper bound with every hour gate open (\cref{fig:example}). Monte Carlo with gates that open as hours accumulate gives 35.9\%; with chemistry drawn at random, 37.6\%. The 11-point gap between bound and simulation is the price of time not yet invested.
+
+\subsection{Calibration}
+
+A forecast is useful only if its numbers mean what they say. The observable-signal model is well calibrated across all ten deciles (\cref{fig:calibration}); its top decile predicts 32.1\% and observes 30.2\%.
+
+
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+The model's main lesson is about timing: most of the uncertainty about a relationship is resolved, mostly negatively, in its first month.
+
+\paragraph{``It's too early to tell'' is mathematically correct.} At $S_0$, $p=7.1\%$. A forecast made in week 1 is dominated by the 60\% of dyads that end within four weeks, so it cannot be confident in either direction.
+
+\paragraph{Responsiveness is the lever people control.} Modest per-week attunement effects compound across hundreds of weekly trials into a $14\times$ gap in outcomes. Small, repeated acts of turning toward a partner do the work.
+
+\paragraph{Time is necessary, not sufficient.} Raising base hours from 0.5 to 10 per week moves the mean dyad from 1.6\% to 6.0\%. Hours open the gate; signal quality decides what walks through it.
+
+\paragraph{Some of it stays unforecastable.} Observables reach AUC 0.84; the oracle reaches 0.94. The gap echoes the finding that dyad-specific desire resisted prediction before meeting~\citep{joel2017}.
+
+\subsection{Limitations}
+\begin{enumerate}
+  \item \textbf{Synthetic data.} Every effect size is a calibration choice, so the ranking in \cref{fig:importance} is partly built in. What the simulation adds is the dynamics: how small weekly effects compound, when the cliff falls and how large the ceiling is. Real longitudinal message data is needed to estimate $\boldsymbol\beta$.
+  \item \textbf{Circular signals.} Attunement is plausibly an outcome of attraction as well as a cause; a causal reading needs interventional or instrumental designs.
+  \item \textbf{Narrow anchoring data.} Calibration sources are mostly US and heterosexual samples~\citep{rosenfeld2019,bruch2018}. Arranged and semi-arranged introductions, common in India, can reach $S_2$-like family commitment before $S_1$-like rapport; the chain would need reordered or parallel stages there.
+  \item \textbf{Fixed coefficients.} $\boldsymbol\beta$ does not change over time, and external shocks (relocation, family pressure) are absent.
+  \item \textbf{A value-laden target.} Defining success as two years of commitment treats a short, good relationship as failure. It is not.
+\end{enumerate}
+
+\subsection{Ethics}
+\label{sec:ethics}
+
+The model must not be used to score a real person. Feeding someone's messages into a predictor without their consent is surveillance. A low score can also become a self-fulfilling prophecy: a person who believes $p$ is small invests less, which lowers $p$. Optimising the signals directly invites Goodhart's law; replying faster to raise a number is not attunement. Appropriate uses are research on aggregate dynamics, teaching survival analysis, and personal reflection on habits such as responsiveness, without a number attached to a partner.
+
+% =====================================================================
+\section{Conclusion}
+
+A conversation's chance of becoming a long-term relationship is small at the start (7.1\% in our calibration), rises steeply with each stage survived, and depends most on whether two people turn toward each other's bids. VATS makes that statement precise: two weekly hazards, four readable stage probabilities, and an explicit ceiling on what behaviour can predict. The next step is estimation on consented, longitudinal interaction data, with the stage-product decomposition kept as the interface people see.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+% =====================================================================
+\appendix
+\section{One Simulated Week}
+
+\begin{algorithm}[h]
+\caption{One weekly update of the VATS simulator}
+\label{alg:week}
+\begin{algorithmic}[1]
+\For{each active dyad $i$ in stage $k$}
+  \State $C_i \gets C_i + h_i\, m_k$ \Comment{accumulate hours}
+  \State $\eta^a \gets \alpha_k + \boldsymbol\beta^{a\top}\mathbf z_i + \gamma_k\,\sigma\big((C_i-\theta_k)/\tau_k\big) + u_i$
+  \State $\eta^d \gets \delta_k + \boldsymbol\beta^{d\top}\mathbf z_i - 0.6\,u_i$
+  \State $(p_a, p_d) \gets \mathrm{softmax}(0, \eta^a, \eta^d)_{2:3}$ \Comment{``stay'' is the reference}
+  \State draw $r \sim \mathcal U(0,1)$
+  \If{$r < p_d$} \State $X_i \gets D$ \Comment{dissolve}
+  \ElsIf{$r < p_d + p_a$} \State $X_i \gets S_{k+1}$ \Comment{advance}
+  \EndIf
+  \If{$X_i = S_3$ \textbf{and} weeks in $S_3 \geq 104$} \State $X_i \gets S_4$ \Comment{long-term relationship}
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Notation}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$a_k,\ d_k$ & Weekly advance and dissolve probabilities in stage $k$ \\
+$\alpha_k,\ \delta_k$ & Stage intercepts (log-odds) \\
+$\boldsymbol\beta^a,\ \boldsymbol\beta^d$ & Signal coefficients for advance and dissolve \\
+$\mathbf z$ & Standardised signal vector $(A, S, V, \log L, O)$ \\
+$C(t),\ \theta_k,\ \tau_k,\ \gamma_k$ & Cumulative hours, gate threshold, gate width, gate lift \\
+$u$ & Latent dyadic chemistry \\
+$p_i,\ p_i^{(k)}$ & $P(\text{reach } S_4)$ from $S_0$, and given stage $k$ reached \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproducibility.} The simulation script \texttt{vats\_sim.py} reproduces every number and figure in about 10 seconds on a laptop CPU.
+
+\end{document}
