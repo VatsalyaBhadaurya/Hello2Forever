@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Keep firebase-admin as a real node_module at runtime (its dynamic requires
+  // don't survive bundling, which crashes the serverless function on Vercel).
+  serverExternalPackages: ["firebase-admin"],
   // Ensure the gated PDF is bundled into the /api/paper serverless function
   // (it is read at runtime, so the tracer won't include it automatically).
   outputFileTracingIncludes: {
