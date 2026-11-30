@@ -61,7 +61,8 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
       // Legacy build: transpiled + polyfilled for broader browser support
       // (the default build assumes very modern APIs like Uint8Array.toHex).
       const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      // Versioned filename so an old cached worker is never reused.
+      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.6.5.438.mjs";
 
       const token = await getToken();
       const res = await fetch("/api/paper", {
@@ -106,7 +107,8 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
       setStatus("ready");
     } catch (err) {
       console.error("[reader]", err);
-      setErrMsg(err instanceof Error ? err.message || err.name : String(err));
+      const e = err as { name?: string; message?: string };
+      setErrMsg([e?.name, e?.message].filter(Boolean).join(": ") || String(err));
       setStatus("error");
     }
   }, [getToken, viewerLabel]);
