@@ -3,6 +3,7 @@ import { PaperGate } from "@/components/paper/paper-gate";
 
 export const metadata: Metadata = {
   title: "Paper",
+  alternates: { canonical: "/paper" },
   description:
     "Read From Hello to Forever in a protected, watermarked reader.",
 };

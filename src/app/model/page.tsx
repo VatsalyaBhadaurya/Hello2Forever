@@ -13,6 +13,7 @@ import { HeatmapChart } from "@/components/model/heatmap-chart";
 
 export const metadata: Metadata = {
   title: "The Model",
+  alternates: { canonical: "/model" },
   description:
     "An interactive walk through the VATS stage chain: the funnel, the four-week cliff, attunement, and the chemistry ceiling.",
 };

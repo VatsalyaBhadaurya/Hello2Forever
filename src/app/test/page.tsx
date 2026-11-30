@@ -3,6 +3,7 @@ import { TestExperience } from "@/components/test/test-experience";
 
 export const metadata: Metadata = {
   title: "Test your forever",
+  alternates: { canonical: "/test" },
   description:
     "A reflection, not a verdict. Explore how responsiveness, balance and time shape the odds, by hand or from a chat.",
 };

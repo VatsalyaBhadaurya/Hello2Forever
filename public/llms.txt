@@ -1,0 +1,43 @@
+# From Hello to Forever
+
+> A stochastic hazard model (VATS) of how a conversation becomes a two-year
+> relationship. This project includes an interactive website, the paper, and a
+> reproducible implementation. All results are properties of a calibrated model,
+> not empirical claims about real couples, and the model must not be used to
+> score a real person without consent.
+
+## Key facts
+
+- 7.1% of sustained conversations become a relationship lasting at least two
+  years; 60% end within four weeks, with a median ending in week 3.
+- Attunement (how often partners turn toward each other's bids for connection)
+  matters most: a turn-toward rate of 70% or more is about 14 times as likely to
+  reach a long-term relationship as a rate below 40%.
+- The forecast climbs from 7% at first chat to 84% once a couple is committed.
+- Observable behaviour predicts long-term outcomes with an AUC of 0.84; adding a
+  latent chemistry term lifts it to 0.94. That 0.11 gap is the "chemistry
+  ceiling", the part of attraction that behaviour alone cannot forecast.
+
+## The model (VATS)
+
+A discrete-time competing-risks hazard model over five stages (Contact, Rapport,
+Dating, Committed, Long-term), driven by four observable signals: Velocity of
+self-disclosure, Attunement, Time invested, and Symmetry of initiation, plus a
+latent chemistry term. Validated on a Monte Carlo simulation of 100,000
+synthetic dyads calibrated to effect sizes from relationship science.
+
+## Pages
+
+- Home: https://hello2forever.vatsalyaaa.me/
+- The Model (interactive figures): https://hello2forever.vatsalyaaa.me/model
+- The Paper (protected reader): https://hello2forever.vatsalyaaa.me/paper
+- Test your forever (reflection tool): https://hello2forever.vatsalyaaa.me/test
+
+## Links
+
+- Repository: https://github.com/VatsalyaBhadaurya/Hello2Forever
+- Implementation: https://github.com/VatsalyaBhadaurya/Hello2Forever/tree/implementation
+
+## Author
+
+Vatsalya Bhadaurya
