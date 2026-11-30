@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Ensure the gated PDF is bundled into the /api/paper serverless function
+  // (it is read at runtime, so the tracer won't include it automatically).
+  outputFileTracingIncludes: {
+    "/api/paper": ["./paper/From_Hello_to_Forever_Vatsalya_Bhadaurya.pdf"],
+  },
   turbopack: {
     rules: {
       "*.css": {
