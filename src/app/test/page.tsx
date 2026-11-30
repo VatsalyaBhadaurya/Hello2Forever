@@ -28,7 +28,7 @@ export default function TestPage() {
       <TestExperience />
 
       <p className="mt-10 text-center text-xs text-ink-soft/80">
-        Built on a calibrated model (seed 2026), not fitted to real couples.
+        Built on the paper&apos;s calibrated model, not fitted to real couples.
         Responsiveness is a lever you control; chemistry is not.
       </p>
     </section>

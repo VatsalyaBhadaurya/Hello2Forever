@@ -19,7 +19,7 @@ const tinos = Tinos({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://hello2forever.app"),
+  metadataBase: new URL("https://hello2forever.vatsalyaaa.me"),
   title: {
     default: "From Hello to Forever",
     template: "%s · From Hello to Forever",

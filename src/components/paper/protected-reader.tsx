@@ -161,14 +161,16 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
       onDragStart={(e) => e.preventDefault()}
       onCopy={(e) => e.preventDefault()}
     >
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-vblue/20 bg-vblue-wash px-4 py-2.5 text-xs text-vblue">
-        <span className="inline-flex items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-vblue/20 bg-vblue-wash px-4 py-2.5 text-xs text-vblue">
+        <span className="inline-flex min-w-0 items-center gap-2">
           <LockGlyph />
-          Protected preview — watermarked to{" "}
-          <strong className="font-semibold">{viewerLabel}</strong>
+          <span className="min-w-0">
+            Protected preview — watermarked to{" "}
+            <strong className="font-semibold break-all">{viewerLabel}</strong>
+          </span>
         </span>
         {status === "ready" && (
-          <span className="text-vblue/70">{pageCount} pages</span>
+          <span className="shrink-0 text-vblue/70">{pageCount} pages</span>
         )}
       </div>
 

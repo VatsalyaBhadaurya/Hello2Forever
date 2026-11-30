@@ -219,8 +219,8 @@ export default function ModelPage() {
       </section>
 
       <p className="mt-10 text-center text-xs text-ink-soft/80">
-        All figures are properties of a calibrated model (seed 2026), not
-        empirical claims about real couples.
+        Every figure here comes from the paper&apos;s model — a careful
+        calibration, not a claim about real couples.
       </p>
     </div>
   );

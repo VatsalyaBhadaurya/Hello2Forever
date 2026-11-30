@@ -100,7 +100,7 @@ export function ResultView({
                   {pct(data.pLtr)}
                 </div>
                 <div className="mt-1 text-xs text-ink-soft">
-                  gate-aware simulation · for fun, not a verdict
+                  a playful estimate, not a verdict
                 </div>
               </div>
 
@@ -124,8 +124,8 @@ export function ResultView({
                 ))}
               </div>
               <p className="mt-3 text-center text-xs text-ink-soft">
-                Four readable stage odds; multiplied they give{" "}
-                {pct(data.product)} (the upper bound with time fully invested).
+                Your odds at each stage — multiplied, they come to{" "}
+                {pct(data.product)}.
               </p>
             </motion.div>
           </AnimatePresence>

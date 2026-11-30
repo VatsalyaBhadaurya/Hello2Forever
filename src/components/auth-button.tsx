@@ -20,16 +20,7 @@ export function AuthButton() {
     }
   }
 
-  if (!enabled) {
-    return (
-      <span
-        className="rounded-full border border-paper-line px-3 py-1.5 text-xs text-ink-soft"
-        title="Add your Firebase config to .env.local to enable Google sign-in."
-      >
-        Login setup pending
-      </span>
-    );
-  }
+  if (!enabled) return null;
 
   if (loading) {
     return (
