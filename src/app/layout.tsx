@@ -38,7 +38,15 @@ export const metadata: Metadata = {
     title: "From Hello to Forever",
     description:
       "7.1% of conversations become forever. A stochastic hazard model of how a hello becomes a two-year relationship.",
+    url: "https://hello2forever.vatsalyaaa.me",
+    siteName: "From Hello to Forever",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "From Hello to Forever",
+    description:
+      "7.1% of conversations become forever. A stochastic hazard model of how a hello becomes a two-year relationship.",
   },
 };
 

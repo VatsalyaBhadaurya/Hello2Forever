@@ -16,6 +16,17 @@ export function Hero() {
   return (
     <section className="paper-grain relative overflow-hidden">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:py-28">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <motion.img
+          src="/mascot.svg"
+          alt="Two friendly chat bubbles falling for each other"
+          width={96}
+          height={72}
+          initial={{ opacity: 0, y: -10, rotate: -4 }}
+          animate={{ opacity: 1, y: 0, rotate: 0 }}
+          transition={{ duration: 0.6, ease, delay: 0.1 }}
+          className="mb-4 h-16 w-auto sm:h-20"
+        />
         <motion.p
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
