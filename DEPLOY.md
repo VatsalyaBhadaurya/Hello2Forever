@@ -28,17 +28,11 @@ NEXT_PUBLIC_FIREBASE_APP_ID
 NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 ```
 
-Server (secret) — gates the protected paper:
+**No server secret is required.** The protected-paper gate verifies Firebase ID
+tokens against Google's public keys using only the (public) project id, which
+`NEXT_PUBLIC_FIREBASE_PROJECT_ID` already provides. There is no service-account
+private key to configure.
 
-```
-FIREBASE_PROJECT_ID
-FIREBASE_CLIENT_EMAIL
-FIREBASE_PRIVATE_KEY
-```
-
-- For `FIREBASE_PRIVATE_KEY`, paste the **entire** key including
-  `-----BEGIN PRIVATE KEY-----` … `-----END PRIVATE KEY-----`. Pasting it with
-  real line breaks is fine — the code handles both real newlines and `\n`.
 - **Do not** set `ALLOW_UNAUTH_PAPER` (it must stay unset/false in production).
 
 Then **Deploy**.

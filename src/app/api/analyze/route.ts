@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { adminEnabled, verifyIdToken } from "@/lib/firebase-admin";
+import { verificationEnabled, verifyIdToken } from "@/lib/verify-token";
 import { estimateFromChat } from "@/lib/chat-parse";
 import { analyze, CEILING } from "@/lib/vats";
 
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const authz = req.headers.get("authorization");
   const token = authz?.startsWith("Bearer ") ? authz.slice(7) : null;
   let viewer: string | null = null;
-  if (token && adminEnabled) {
+  if (token && verificationEnabled) {
     const decoded = await verifyIdToken(token);
     if (decoded) viewer = decoded.email ?? decoded.uid;
   }

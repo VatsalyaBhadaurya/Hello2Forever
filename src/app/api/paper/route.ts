@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
-import { adminEnabled, verifyIdToken } from "@/lib/firebase-admin";
+import { verificationEnabled, verifyIdToken } from "@/lib/verify-token";
 
 const PDF_PATH = path.join(
   process.cwd(),
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   const token = authz?.startsWith("Bearer ") ? authz.slice(7) : null;
 
   let viewer: string | null = null;
-  if (token && adminEnabled) {
+  if (token && verificationEnabled) {
     const decoded = await verifyIdToken(token);
     if (decoded) viewer = decoded.email ?? decoded.uid;
   }

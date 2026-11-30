@@ -11,8 +11,8 @@
   "dependencies": {
     "clsx": "^2.1.1",
     "firebase": "^13.4.0",
-    "firebase-admin": "^14.5.1",
     "framer-motion": "^14.14.0",
+    "jose": "^6.2.19",
     "next": "16.4.6",
     "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
