@@ -9,23 +9,63 @@ Every long-term relationship began as a conversation, but very few conversations
 become long-term relationships. The paper models that gap, and this site makes
 the model readable, interactive, and a little bit playful.
 
-## What the project is
+## About
+
+An algorithm now arranges the first conversation that a friend once vouched for,
+yet there was no model that stated, in numbers, how a hello becomes a forever.
+This project is one answer.
 
 The paper introduces **VATS**, a discrete-time competing-risks hazard model over
 five relationship stages (Contact, Rapport, Dating, Committed, Long-term) driven
 by four observable interaction signals, **V**elocity of self-disclosure,
 **A**ttunement to bids for connection, **T**ime invested, and **S**ymmetry of
-initiation, plus a latent dyadic chemistry term. In a simulation of 100,000
-synthetic dyads, 7.1% of sustained conversations reach a two-year relationship,
-and attunement dominates: turning toward each other at least 70% of the time
-makes a couple 14x more likely to get there.
+initiation, plus a latent dyadic chemistry term that no questionnaire observes.
+It is calibrated to effect sizes reported in relationship science and validated
+against a Monte Carlo simulation of 100,000 synthetic dyads.
 
-The website presents this three ways:
+### Key findings
+
+- **7.1%** of sustained conversations become a two-year relationship; **60%**
+  end within four weeks.
+- Dyads that turn toward each other's bids at least 70% of the time are
+  **14x** as likely to get there as those below 40%.
+- The forecast climbs from 7% at first chat to **84%** once a couple is
+  committed.
+- Behaviour alone predicts with AUC **0.84**; the gap to 0.94 is the
+  *chemistry ceiling*, the part of attraction behaviour cannot forecast.
+
+## Figures
+
+All figures are generated from the paper's own simulator (seed 2026). The full
+set is in [`docs/figures/`](docs/figures); a few below.
+
+**The funnel.** The first transition is the narrow gate: 81% of contacts never
+reach Rapport.
+
+![The funnel](docs/figures/funnel.png)
+
+**Attunement separates trajectories.** Splitting the cohort by turn-toward rate
+opens a 14x gap in long-term outcomes.
+
+![Survival by attunement](docs/figures/survival.png)
+
+**The chemistry ceiling.** Attunement carries more predictive weight than the
+other five signals combined; the hatched bar is what stays unforecastable.
+
+![Signal importance and the chemistry ceiling](docs/figures/importance.png)
+
+**Two levers you can feel.** Raising attunement moves the forecast far more than
+raising symmetry by the same amount.
+
+![Attunement by symmetry heatmap](docs/figures/heatmap.png)
+
+## The website
+
+The site presents the model three ways:
 
 - **The Model.** An interactive walk through the stage chain, the funnel, the
   four-week cliff, attunement-split survival curves, the chemistry ceiling, and
-  an attunement by symmetry heatmap. Every figure is generated from the paper's
-  own simulator, so the site and the paper always report the same numbers.
+  an attunement by symmetry heatmap.
 - **The Paper.** A login-gated, personally watermarked reader that renders the
   PDF to canvas and resists casual copying.
 - **Test your forever.** A reflection tool. Move sliders, or (with consent)
@@ -38,8 +78,9 @@ The website presents this three ways:
 The paper's model is implemented as a standalone, reproducible codebase on the
 [`implementation`](https://github.com/VatsalyaBhadaurya/Hello2Forever/tree/implementation)
 branch: the hazard model, the stage-product estimator, the Monte Carlo
-simulation, the predictability analysis, and the figure generation. The website
-links to it from the Model page and the header.
+simulation, the predictability analysis, and the figure generation. It
+reproduces every number in the paper and ships with a regression test. The
+website links to it from the Model page and the header.
 
 ## How it works
 
@@ -63,8 +104,20 @@ src/app         routes (landing, model, paper, test, api, social image)
 src/components   header, hero, model figures, paper reader, test tool
 src/lib          vats estimator, chat parsing, token verification, model data
 paper            the source paper (PDF, Overleaf source, simulator)
+docs/figures     the paper's figures as images
 scripts          regenerate model data from the simulator
 ```
+
+## Links
+
+- Live site: <https://hello2forever.vatsalyaaa.me>
+- Repository: <https://github.com/VatsalyaBhadaurya/Hello2Forever>
+- Model implementation: <https://github.com/VatsalyaBhadaurya/Hello2Forever/tree/implementation>
+
+## Code of conduct
+
+This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating
+you agree to uphold it.
 
 ## Credits
 
