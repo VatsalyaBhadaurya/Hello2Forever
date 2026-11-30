@@ -55,3 +55,24 @@ body {
   );
   background-size: 22px 22px;
 }
+
+/* Protected reader: blank the document when printing */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body::after {
+    content: "This paper is a protected preview and cannot be printed.";
+    visibility: visible !important;
+    display: block;
+    position: fixed;
+    inset: 0;
+    padding: 4rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: #1c1c1c;
+  }
+}

@@ -51,9 +51,27 @@ paper/            the source paper (PDF, Overleaf source, simulation)
 ## Status
 
 - [x] **M1** — foundation: Next.js + Firebase auth, design tokens, app shell, hero
-- [ ] **M2** — protected paper reader
+- [x] **M2** — protected paper reader (canvas render, per-user watermark, login gate)
 - [ ] **M3** — model storytelling & interactive figures
 - [ ] **M4** — "Test your forever" tool
+
+### Protected reader (M2)
+
+The paper is served only through `GET /api/paper`, which verifies a Firebase ID
+token (Firebase Admin) before streaming the PDF — the file lives in `paper/`,
+outside `public/`, so it is never statically served. The client renders each
+page to `<canvas>` (no selectable text), tiles a per-user **email watermark**
+onto every page, and blocks selection, copy, right-click, drag and print, and
+obscures the content when the window loses focus.
+
+For local preview before Firebase is configured, set both `ALLOW_UNAUTH_PAPER`
+and `NEXT_PUBLIC_ALLOW_UNAUTH_PAPER` to `true` in `.env.local`.
+
+**Honest limits:** no web viewer can stop a phone photo of the screen, and the
+PDF bytes still reach the browser to be rendered (extractable from the network
+tab by a determined, signed-in user). The watermark makes any such copy
+traceable. Rendering pages to images server-side (so raw PDF bytes never leave
+the server) is the planned hardening.
 
 ## Ethics note
 
