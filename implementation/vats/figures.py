@@ -1,0 +1,165 @@
+"""Regenerate the paper's figures from a results dict.
+
+Faithful port of the paper's figure code, with environment-specific font
+loading removed (falls back to a serif family). Call ``make_figures(R, outdir)``.
+"""
+import os
+import numpy as np
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 9,
+    "axes.titlesize": 9.5,
+    "axes.labelsize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.linewidth": 0.6,
+    "savefig.bbox": "tight",
+    "savefig.pad_inches": 0.02,
+    "pdf.fonttype": 42,
+})
+BLUE, GREY, RED, INK = "#1f4e9c", "#b9b9b4", "#b23a3a", "#222222"
+W1, W2 = 6.3, 3.05
+
+
+def make_figures(R, outdir):
+    os.makedirs(outdir, exist_ok=True)
+
+    def save(fig, name):
+        fig.savefig(os.path.join(outdir, name + ".pdf"))
+        plt.close(fig)
+
+    # funnel
+    names = ["$S_0$ Contact", "$S_1$ Rapport", "$S_2$ Dating", "$S_3$ Committed", "$S_4$ Long-term"]
+    n = R["funnel_n"]
+    fig, ax = plt.subplots(figsize=(W1, 2.05))
+    y = np.arange(len(n))[::-1]
+    ax.barh(y, n, color=[GREY] * 4 + [BLUE], height=0.66)
+    for i, (yy, v) in enumerate(zip(y, n)):
+        ax.text(v + 1500, yy, f"{v:,}", va="center", fontsize=8.5, color=INK,
+                fontweight="bold" if i == 4 else "normal")
+    ax.set_yticks(y); ax.set_yticklabels(names)
+    ax.set_xlim(0, 1.15e5)
+    ax.set_xlabel("Dyads reaching stage (of 100,000)")
+    ax.tick_params(axis="y", length=0); ax.spines["left"].set_visible(False)
+    save(fig, "funnel")
+
+    # four-week cliff
+    h = R["dissolve_week_hist"][:20]
+    weeks = np.arange(1, 21)
+    fig, ax = plt.subplots(figsize=(W2, 2.3))
+    ax.bar(weeks, h, color=[BLUE if w <= 4 else GREY for w in weeks], width=0.75)
+    ax.set_xlabel("Week since first contact"); ax.set_ylabel("Dyads dissolving")
+    ax.set_title("(a) Dissolutions by week", loc="left")
+    save(fig, "cliff")
+
+    # conditional forecast
+    c = R["cond_on_stage"]
+    fig, ax = plt.subplots(figsize=(W2, 2.3))
+    xs = np.arange(4)
+    ax.bar(xs, c, color=[matplotlib.colors.to_rgba(BLUE, a) for a in (0.3, 0.53, 0.77, 1.0)], width=0.62)
+    for x, v in zip(xs, c):
+        ax.text(x, v + 0.02, f"{v*100:.1f}%", ha="center", fontsize=8)
+    ax.set_xticks(xs); ax.set_xticklabels(["S0", "S1", "S2", "S3"]); ax.set_ylim(0, 1)
+    ax.set_ylabel("P(LTR | stage reached)")
+    ax.set_title("(b) Forecast after surviving a stage", loc="left")
+    save(fig, "conditional")
+
+    # survival by attunement band
+    fig, ax = plt.subplots(figsize=(W1, 2.6))
+    bands = [("high (A>=0.70)", "High, $A \\geq 0.70$", 1.0),
+             ("mid (0.40-0.70)", "Mid", 0.55), ("low (A<0.40)", "Low, $A < 0.40$", 0.3)]
+    wk = np.arange(0, 108, 4)[:27]
+    for key, lab, a in bands:
+        s = R["surv"][key][:27]
+        ltr = R["surv_ltr_by_band"][key]
+        ax.plot(wk, s, color=BLUE, alpha=a, lw=1.8, marker="o", ms=2.2,
+                label=f"{lab}: {ltr*100:.1f}% reach LTR")
+    ax.set_xlim(0, 104); ax.set_ylim(0, 1.02)
+    ax.set_xlabel("Weeks since first contact"); ax.set_ylabel("Still together")
+    ax.legend(frameon=False, loc="upper right")
+    save(fig, "survival")
+
+    # importance + chemistry ceiling
+    pdrop = R["perm_drop"]
+    labs = [p[0] for p in pdrop][::-1]
+    vals = [p[1] for p in pdrop][::-1]
+    ceil = R["auc_orc"] - R["auc_obs"]
+    fig, ax = plt.subplots(figsize=(W1, 2.4))
+    yy = np.arange(len(vals)) + 1.4
+    ax.barh(yy, vals, color=[BLUE if l == "Attunement" else GREY for l in labs], height=0.6)
+    ax.barh([0], [ceil], color="none", edgecolor="#555555", hatch="////", lw=0.8, height=0.6)
+    ax.text(ceil + 0.002, 0, f"{ceil:.3f}  (AUC {R['auc_obs']:.3f} -> {R['auc_orc']:.3f})", va="center", fontsize=8)
+    ax.set_yticks(list(yy) + [0]); ax.set_yticklabels(labs + ["Chemistry ceiling"])
+    ax.set_xlabel("Drop in test AUC when the signal is permuted"); ax.set_xlim(0, 0.24)
+    save(fig, "importance")
+
+    # attunement x symmetry heatmap
+    L = R["heat_levels"]; H = np.array(R["heat"])
+    cmap = LinearSegmentedColormap.from_list("b", ["#f4f7fc", BLUE])
+    fig, ax = plt.subplots(figsize=(4.4, 3.2))
+    im = ax.imshow(H, origin="lower", cmap=cmap, aspect="auto", vmin=0, vmax=H.max())
+    for i in range(len(L)):
+        for j in range(len(L)):
+            ax.text(j, i, f"{H[i, j]*100:.1f}", ha="center", va="center", fontsize=7.5,
+                    color="white" if H[i, j] > 0.6 * H.max() else INK)
+    ax.set_xticks(range(len(L))); ax.set_xticklabels([f"{l:.2f}" for l in L])
+    ax.set_yticks(range(len(L))); ax.set_yticklabels([f"{l:.2f}" for l in L])
+    ax.set_xlabel("Symmetry $S$"); ax.set_ylabel("Attunement $A$")
+    fig.colorbar(im, ax=ax, fraction=0.045, pad=0.03).set_label("P(LTR)")
+    save(fig, "heatmap")
+
+    # hours curve
+    hc = np.array(R["hours_curve"])
+    fig, ax = plt.subplots(figsize=(W2, 2.3))
+    ax.plot(hc[:, 0], hc[:, 1], color=BLUE, lw=1.8, marker="o", ms=3)
+    ax.set_xlabel("Base hours per week"); ax.set_ylabel("P(LTR), mean dyad")
+    ax.set_title("(a) Time invested", loc="left")
+    save(fig, "hours")
+
+    # tornado
+    T = R["tornado"]
+    order = [("A", "Attunement"), ("S", "Symmetry"), ("V", "Disclosure vel."),
+             ("L", "Reply latency"), ("H", "Weekly hours"), ("online", "Met online/offline")]
+    fig, ax = plt.subplots(figsize=(W2, 2.3))
+    for i, (k, lab) in enumerate(order[::-1]):
+        lo, hi = T[k]
+        ax.plot([lo, hi], [i, i], color=BLUE if k == "A" else GREY, lw=6, solid_capstyle="round")
+    ax.axvline(R["baseline_mean_dyad"], color="#555555", lw=0.6, ls="--")
+    ax.set_yticks(range(len(order))); ax.set_yticklabels([l for _, l in order[::-1]])
+    ax.set_xlabel("P(LTR), worse to better setting")
+    ax.set_title("(b) One-at-a-time sensitivity", loc="left")
+    save(fig, "tornado")
+
+    # worked example
+    st = R["example_steps"]; cum = np.cumprod(st)
+    fig, ax = plt.subplots(figsize=(W2, 2.4))
+    xs = np.arange(4)
+    ax.bar(xs, st, color=GREY, width=0.55, label="step probability")
+    ax.plot([-0.6] + list(xs), [1] + list(cum), color=BLUE, lw=1.8, marker="o", ms=3.5, label="running product")
+    ax.axhline(R["example_sim"], color="#555555", lw=0.6, ls="--")
+    ax.set_xticks(xs); ax.set_xticklabels(["S0->S1", "S1->S2", "S2->S3", "S3>=104w"], fontsize=7.5)
+    ax.set_ylim(0, 1.08); ax.legend(frameon=False, loc="upper right", fontsize=7)
+    ax.set_title("(a) Worked example", loc="left")
+    save(fig, "example")
+
+    # calibration
+    cal = np.array(R["calibration"])
+    fig, ax = plt.subplots(figsize=(W2, 2.4))
+    lo, hi = 2e-4, 0.5
+    ax.plot([lo, hi], [lo, hi], ls="--", color="#555555", lw=0.6)
+    ax.scatter(cal[:, 0], np.maximum(cal[:, 1], 2.2e-4), color=BLUE, s=16, zorder=3)
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
+    ax.set_xlabel("Predicted P(LTR), decile mean"); ax.set_ylabel("Observed share")
+    ax.set_title(f"(b) Calibration, Brier {R['brier']:.3f}", loc="left")
+    save(fig, "calibration")
