@@ -14,7 +14,12 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { firebaseEnabled, getFirebaseAuth, googleProvider } from "./firebase";
+import {
+  firebaseEnabled,
+  getFirebaseAuth,
+  googleProvider,
+  initAnalytics,
+} from "./firebase";
 
 type AuthState = {
   user: User | null;
@@ -41,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(u);
       setLoading(false);
     });
+    initAnalytics();
     return () => unsub();
   }, []);
 

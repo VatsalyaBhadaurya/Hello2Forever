@@ -14,6 +14,7 @@ const firebaseConfig = {
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 export const firebaseEnabled = Boolean(
@@ -31,3 +32,21 @@ export function getFirebaseAuth(): Auth | null {
 }
 
 export const googleProvider = new GoogleAuthProvider();
+
+/**
+ * Initialize Firebase Analytics in the browser only, and only when supported
+ * (not during SSR, not without a measurementId). Safe to call on every mount.
+ */
+export async function initAnalytics(): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (!firebaseEnabled || !firebaseConfig.measurementId) return;
+  try {
+    const { getAnalytics, isSupported } = await import("firebase/analytics");
+    if (await isSupported()) {
+      if (!app) app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+      getAnalytics(app);
+    }
+  } catch {
+    /* analytics is best-effort; ignore failures */
+  }
+}
