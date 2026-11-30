@@ -58,7 +58,9 @@ export function ProtectedReader({ getToken, viewerLabel }: Props) {
     if (!host) return;
 
     try {
-      const pdfjs = await import("pdfjs-dist");
+      // Legacy build: transpiled + polyfilled for broader browser support
+      // (the default build assumes very modern APIs like Uint8Array.toHex).
+      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
       const token = await getToken();
