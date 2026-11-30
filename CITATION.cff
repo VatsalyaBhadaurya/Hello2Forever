@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "From Hello to Forever: A Stochastic Hazard Model of Conversation-to-Relationship Transition"
+abstract: >-
+  VATS is a discrete-time competing-risks hazard model over five relationship
+  stages, driven by four observable interaction signals (Velocity, Attunement,
+  Time, Symmetry) and a latent chemistry term. It is calibrated to effect sizes
+  from relationship science and validated against a Monte Carlo simulation of
+  100,000 synthetic dyads. This repository holds the paper, an interactive
+  website, and a reproducible implementation.
+type: software
+authors:
+  - family-names: Bhadaurya
+    given-names: Vatsalya
+    email: vatbhadaurya@gmail.com
+date-released: "2026-11-28"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/VatsalyaBhadaurya/Hello2Forever"
+url: "https://hello2forever.vatsalyaaa.me"
+keywords:
+  - relationship-formation
+  - survival-analysis
+  - competing-risks
+  - hazard-model
+  - markov-chain
+  - computational-social-science
+  - online-dating
+  - monte-carlo
+preferred-citation:
+  type: article
+  title: "From Hello to Forever: A Stochastic Hazard Model of Conversation-to-Relationship Transition"
+  authors:
+    - family-names: Bhadaurya
+      given-names: Vatsalya
+      email: vatbhadaurya@gmail.com
+  year: 2026
+  month: 11
+  url: "https://hello2forever.vatsalyaaa.me"
