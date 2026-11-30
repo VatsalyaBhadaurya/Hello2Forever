@@ -114,10 +114,21 @@ scripts          regenerate model data from the simulator
 - Repository: <https://github.com/VatsalyaBhadaurya/Hello2Forever>
 - Model implementation: <https://github.com/VatsalyaBhadaurya/Hello2Forever/tree/implementation>
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch
+model and setup, and please report security issues privately per the
+[security policy](SECURITY.md).
+
 ## Code of conduct
 
 This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). By participating
 you agree to uphold it.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Vatsalya
+Bhadaurya.
 
 ## Credits
 
